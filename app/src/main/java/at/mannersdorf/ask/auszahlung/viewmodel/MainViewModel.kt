@@ -184,6 +184,43 @@ class MainViewModel(private val context: Context) : ViewModel() {
     suspend fun ladeBildHoch(pfad: String, base64Png: String) =
         firebaseRepository.ladeBildHoch(pfad, base64Png)
 
+    /**
+     * Speichert ein Vertragsformular samt neu gezeichneter Unterschriften.
+     * - lädt vorher den aktuellen Stand aus Firestore, damit Unterschriften, die inzwischen
+     *   woanders (z. B. vom Spieler im Web-Vertragsportal) gesetzt wurden, nicht verloren gehen
+     * - lädt neue Unterschriften sofort hoch (nicht erst beim Stempeln)
+     * - verweigert das Speichern, wenn das Dokument inzwischen gestempelt wurde
+     */
+    suspend fun speichereFormularMitUnterschriften(
+        formular: VertragsFormular,
+        neueUnterschriften: Map<String, String>
+    ): Result<VertragsFormular> = runCatching {
+        val id = formular.id.ifBlank { speichereVertragsFormular(formular).getOrThrow() }
+        val gespeichert = if (formular.id.isBlank()) null else ladeVertragsformular(id)
+        if (gespeichert?.gestempelt == true) {
+            throw IllegalStateException("Dieses Dokument wurde bereits gestempelt und kann nicht mehr geändert werden.")
+        }
+        var aktuell = formular.copy(
+            id = id,
+            unterschriftObmannUrl = formular.unterschriftObmannUrl.ifBlank { gespeichert?.unterschriftObmannUrl.orEmpty() },
+            unterschriftSpielerUrl = formular.unterschriftSpielerUrl.ifBlank { gespeichert?.unterschriftSpielerUrl.orEmpty() },
+            unterschriftKassierUrl = formular.unterschriftKassierUrl.ifBlank { gespeichert?.unterschriftKassierUrl.orEmpty() },
+            unterschriftSportlicherLeiterUrl = formular.unterschriftSportlicherLeiterUrl.ifBlank { gespeichert?.unterschriftSportlicherLeiterUrl.orEmpty() }
+        )
+        for ((feld, base64) in neueUnterschriften) {
+            val url = ladeBildHoch("vertragsunterschriften/$id/$feld.png", base64).getOrThrow()
+            firebaseRepository.speichereWebUnterschriftKopie(id, feld, base64) // nur Zusatz fürs Web-Portal, Fehler egal
+            aktuell = when (feld) {
+                "obmann" -> aktuell.copy(unterschriftObmannUrl = url)
+                "spieler" -> aktuell.copy(unterschriftSpielerUrl = url)
+                "kassier" -> aktuell.copy(unterschriftKassierUrl = url)
+                else -> aktuell.copy(unterschriftSportlicherLeiterUrl = url)
+            }
+        }
+        speichereVertragsFormular(aktuell).getOrThrow()
+        aktuell
+    }
+
     suspend fun ladeDateiHoch(pfad: String, bytes: ByteArray) =
         firebaseRepository.ladeDateiHoch(pfad, bytes)
 

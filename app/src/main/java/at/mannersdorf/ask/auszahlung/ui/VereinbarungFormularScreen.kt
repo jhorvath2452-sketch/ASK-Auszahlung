@@ -101,9 +101,10 @@ fun VereinbarungFormularScreen(
     fun speichereEntwurf() {
         coroutineScope.launch {
             arbeitetGerade = true
-            val ergebnis = viewModel.speichereVertragsFormular(formular)
-            ergebnis.onSuccess { id ->
-                if (formular.id.isBlank()) formular = formular.copy(id = id)
+            val ergebnis = viewModel.speichereFormularMitUnterschriften(formular, neueUnterschriften)
+            ergebnis.onSuccess { gespeichert ->
+                formular = gespeichert
+                neueUnterschriften = emptyMap()
                 fehler = null
             }.onFailure {
                 fehler = "Speichern fehlgeschlagen: ${it.message}"
@@ -116,21 +117,11 @@ fun VereinbarungFormularScreen(
         coroutineScope.launch {
             arbeitetGerade = true
             try {
-                val formularIdSicher = formular.id.ifBlank {
-                    viewModel.speichereVertragsFormular(formular).getOrThrow()
-                }
-                var aktuell = formular.copy(id = formularIdSicher)
-
-                for ((feld, base64) in neueUnterschriften) {
-                    val pfad = "vertragsunterschriften/$formularIdSicher/$feld.png"
-                    val url = viewModel.ladeBildHoch(pfad, base64).getOrThrow()
-                    aktuell = when (feld) {
-                        "obmann" -> aktuell.copy(unterschriftObmannUrl = url)
-                        "spieler" -> aktuell.copy(unterschriftSpielerUrl = url)
-                        "kassier" -> aktuell.copy(unterschriftKassierUrl = url)
-                        else -> aktuell.copy(unterschriftSportlicherLeiterUrl = url)
-                    }
-                }
+                // Neue Unterschriften hochladen und mit dem aktuellen Stand in Firestore zusammenführen
+                val aktuell = viewModel.speichereFormularMitUnterschriften(formular, neueUnterschriften).getOrThrow()
+                formular = aktuell
+                neueUnterschriften = emptyMap()
+                val formularIdSicher = aktuell.id
 
                 val bitmaps = mutableMapOf<String, Bitmap?>()
                 val urlProFeld = mapOf(

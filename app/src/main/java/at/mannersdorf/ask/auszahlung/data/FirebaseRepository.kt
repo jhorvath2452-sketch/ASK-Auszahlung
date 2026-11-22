@@ -295,6 +295,24 @@ class FirebaseRepository {
             }
         }
 
+    /**
+     * Legt eine Kopie der Unterschrift für das Web-Vertragsportal ab
+     * (Sammlung "vertragsunterschriften_web"), damit das Portal sie ohne
+     * CORS-Freigabe des Storage-Buckets ins PDF einbauen kann.
+     */
+    suspend fun speichereWebUnterschriftKopie(formularId: String, feld: String, base64Png: String): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            try {
+                stelleSicherAngemeldet()
+                firestore.collection("vertragsunterschriften_web").document(formularId)
+                    .set(mapOf(feld to "data:image/png;base64,$base64Png"), com.google.firebase.firestore.SetOptions.merge())
+                    .await()
+                Result.success(Unit)
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
     /** Lädt die Unterschrift-PNG-Bytes über die Firebase-Storage-Download-URL. */    suspend fun leseUnterschriftBytes(unterschriftUrl: String): Result<ByteArray> =
         withContext(Dispatchers.IO) {
             try {

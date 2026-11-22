@@ -238,7 +238,7 @@ object VertragsPdfErsteller {
         // ── a) b) c) d) ───────────────────────────────────────────────────────
         data class ABCPunkt(val marke: String, val spans: List<TextSpan>)
         val abcPunkte = listOf(
-            ABCPunkt("a)", listOf(text("Mindestens 90%ige Anwesenheitspflicht beim Training (lt. Anwesenheitsliste). Anwesenheitspflicht bei Verletzung bzw. Krankheit in Absprache mit dem Trainer."))),
+            ABCPunkt("a)", listOf(text("Mindestens 100%ige Anwesenheitspflicht beim Training (lt. Anwesenheitsliste). Anwesenheitspflicht bei Verletzung bzw. Krankheit in Absprache mit dem Trainer."))),
             ABCPunkt("b)", listOf(text("Mindestens 50%ige Anwesenheit / Verfügbarkeit als Spieler in der Kampfmannschaft (aller Meisterspiele)."))),
             ABCPunkt("c)", listOf(text("Bei Langzeitverletzungen bekommt der Spieler die pauschalierte AWE max. 1 Monat ab dem Zeitpunkt der Verletzung. In der Zeit werden KEINE Punkteprämien ausbezahlt! Die pauschalierte AWE wird erst wieder ab dem Zeitpunkt der Einsatzfähigkeit (Match-Fit!) des Spielers ausbezahlt."))),
             ABCPunkt("d)", listOf(

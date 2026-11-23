@@ -220,10 +220,6 @@ private fun DateiListenAnsicht(
         ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        if (dateien.size >= 5) {
-            fehler = "Für $spielerName sind bereits 5 Verträge hinterlegt - erst einen entfernen."
-            return@rememberLauncherForActivityResult
-        }
         hochladenLaeuft = true
         val dateiName = ermittleDateiName(context, uri)
         val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
@@ -269,14 +265,14 @@ private fun DateiListenAnsicht(
         }
 
         Text(
-            "Hochgeladene Dateien (${dateien.size}/5)",
+            "Hochgeladene Dateien (${dateien.size})",
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
         )
         Row(Modifier.padding(horizontal = 12.dp)) {
             TextButton(
                 onClick = { dateiAuswahlLauncher.launch(arrayOf("application/pdf")) },
-                enabled = dateien.size < 5
+                enabled = !hochladenLaeuft
             ) {
                 Text("Bestehende PDF hochladen")
             }

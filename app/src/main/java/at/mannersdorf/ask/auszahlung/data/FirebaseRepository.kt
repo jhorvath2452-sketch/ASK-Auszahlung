@@ -34,7 +34,6 @@ class FirebaseRepository {
 
     companion object {
         private const val AUFBEWAHRUNG_PAPIERKORB_MS = 40L * 24 * 60 * 60 * 1000
-        const val MAX_VERTRAEGE_PRO_SPIELER = 5
     }
 
     private val auth by lazy { Firebase.auth }
@@ -364,19 +363,12 @@ class FirebaseRepository {
         }
 
     /**
-     * Lädt eine PDF-Datei hoch und verknüpft sie mit einem Spieler. Lehnt ab,
-     * wenn der Spieler schon MAX_VERTRAEGE_PRO_SPIELER Dateien hat.
+     * Lädt eine PDF-Datei hoch und verknüpft sie mit einem Spieler (keine Mengenbegrenzung).
      */
     suspend fun ladeVertragHoch(spielerName: String, dateiName: String, bytes: ByteArray): Result<Unit> =
         withContext(Dispatchers.IO) {
             try {
                 stelleSicherAngemeldet()
-                val bisherige = leseVertraegeFuerSpieler(spielerName).getOrDefault(emptyList())
-                if (bisherige.size >= MAX_VERTRAEGE_PRO_SPIELER) {
-                    return@withContext Result.failure(
-                        IllegalStateException("Für $spielerName sind bereits $MAX_VERTRAEGE_PRO_SPIELER Verträge hinterlegt - erst einen entfernen.")
-                    )
-                }
 
                 val zeitstempel = System.currentTimeMillis()
                 val dateiSicherName = dateiName.replace(Regex("[^A-Za-z0-9äöüÄÖÜß_.-]"), "_")

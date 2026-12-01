@@ -1,0 +1,26 @@
+/* Zusatz-Reiter Statistik / Bestätigung – ergänzt style.css, gleiche Farben */
+.reiterleiste {
+  display: flex; gap: .25rem; margin: -.25rem 0 1rem;
+  background: #fff; border-radius: var(--radius); padding: .3rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.reiter {
+  flex: 1; appearance: none; border: 0; background: none; cursor: pointer;
+  font: inherit; font-weight: 700; color: var(--gruen-dunkel);
+  padding: .55rem .5rem; border-radius: 9px; min-height: 40px;
+}
+.reiter:hover { background: var(--gruen-hell); }
+.reiter.aktiv { background: var(--gruen); color: #fff; }
+
+.tabelle { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.tabelle th, .tabelle td { padding: .45rem .4rem; border-bottom: 1px solid var(--linie); text-align: left; }
+.tabelle th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: var(--grau); }
+.tabelle .betrag, .tabelle .zahl { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tabelle td.betrag { font-weight: 700; }
+.tabelle td.leer-wert { font-weight: normal; color: var(--grau); }
+.tabelle tfoot td { font-weight: 800; border-top: 2px solid var(--gruen-dunkel); border-bottom: 0; color: var(--gruen-dunkel); }
+.tabelle tr.klickbar { cursor: pointer; }
+.tabelle tr.klickbar:hover td { background: var(--gruen-hell); }
+.tabelle.detail td:first-child { color: var(--grau); }
+.tabelle.detail td:last-child { text-align: right; font-weight: 600; }
+.unterschrift-bild { display: block; width: 100%; max-height: 180px; object-fit: contain; background: #fff; border: 1px solid var(--linie); border-radius: 8px; }

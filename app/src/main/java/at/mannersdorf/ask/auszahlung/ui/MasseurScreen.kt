@@ -187,6 +187,8 @@ fun MasseurScreen(
             }
         }
 
+        UeberweisungsStempelOption(onStempel = { unterschriftBase64 = it })
+
         Spacer(Modifier.height(24.dp))
 
         Button(

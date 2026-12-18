@@ -193,14 +193,31 @@ class MainViewModel(private val context: Context) : ViewModel() {
      */
     suspend fun speichereFormularMitUnterschriften(
         formular: VertragsFormular,
-        neueUnterschriften: Map<String, String>
+        neueUnterschriften: Map<String, String>,
+        ausgangsStand: VertragsFormular? = null
     ): Result<VertragsFormular> = runCatching {
         val id = formular.id.ifBlank { speichereVertragsFormular(formular).getOrThrow() }
         val gespeichert = if (formular.id.isBlank()) null else ladeVertragsformular(id)
         if (gespeichert?.gestempelt == true) {
             throw IllegalStateException("Dieses Dokument wurde bereits gestempelt und kann nicht mehr geändert werden.")
         }
-        var aktuell = formular.copy(
+        // Felder, die hier seit dem Öffnen nicht geändert wurden, vom neueren Stand
+        // übernehmen (z. B. Adresse/Mail/Anmerkungen, die der Spieler im Web-Portal eingetragen hat).
+        fun neuer(lokal: String, beimOeffnen: String?, db: String?): String =
+            if (ausgangsStand != null && db != null && lokal == beimOeffnen) db else lokal
+        val basis = formular.copy(
+            nummer = neuer(formular.nummer, ausgangsStand?.nummer, gespeichert?.nummer),
+            name = neuer(formular.name, ausgangsStand?.name, gespeichert?.name),
+            adresse = neuer(formular.adresse, ausgangsStand?.adresse, gespeichert?.adresse),
+            mail = neuer(formular.mail, ausgangsStand?.mail, gespeichert?.mail),
+            fixum = neuer(formular.fixum, ausgangsStand?.fixum, gespeichert?.fixum),
+            bonus = neuer(formular.bonus, ausgangsStand?.bonus, gespeichert?.bonus),
+            siegProPunkt = neuer(formular.siegProPunkt, ausgangsStand?.siegProPunkt, gespeichert?.siegProPunkt),
+            unentschieden = neuer(formular.unentschieden, ausgangsStand?.unentschieden, gespeichert?.unentschieden),
+            anmerkungen = neuer(formular.anmerkungen, ausgangsStand?.anmerkungen, gespeichert?.anmerkungen),
+            datum = neuer(formular.datum, ausgangsStand?.datum, gespeichert?.datum)
+        )
+        var aktuell = basis.copy(
             id = id,
             unterschriftObmannUrl = formular.unterschriftObmannUrl.ifBlank { gespeichert?.unterschriftObmannUrl.orEmpty() },
             unterschriftSpielerUrl = formular.unterschriftSpielerUrl.ifBlank { gespeichert?.unterschriftSpielerUrl.orEmpty() },

@@ -68,6 +68,8 @@ fun ZusatzFormularScreen(
     var arbeitetGerade by remember { mutableStateOf(false) }
     var zeigePinDialog by remember { mutableStateOf(false) }
     var neueUnterschriften by remember { mutableStateOf(mapOf<String, String>()) }
+    // Stand beim Öffnen/letzten Speichern – für das Zusammenführen mit Eingaben aus dem Web-Portal
+    var ausgangsStand by remember { mutableStateOf<VertragsFormular?>(null) }
 
     LaunchedEffect(formularId) {
         laedt = true
@@ -75,6 +77,7 @@ fun ZusatzFormularScreen(
             val geladen = viewModel.ladeVertragsformular(formularId)
             if (geladen != null) {
                 formular = geladen
+                ausgangsStand = geladen
             } else {
                 fehler = "Formular konnte nicht geladen werden."
             }
@@ -96,9 +99,10 @@ fun ZusatzFormularScreen(
     fun speichereEntwurf() {
         coroutineScope.launch {
             arbeitetGerade = true
-            val ergebnis = viewModel.speichereFormularMitUnterschriften(formular, neueUnterschriften)
+            val ergebnis = viewModel.speichereFormularMitUnterschriften(formular, neueUnterschriften, ausgangsStand)
             ergebnis.onSuccess { gespeichert ->
                 formular = gespeichert
+                ausgangsStand = gespeichert
                 neueUnterschriften = emptyMap()
                 fehler = null
             }.onFailure {
@@ -113,8 +117,9 @@ fun ZusatzFormularScreen(
             arbeitetGerade = true
             try {
                 // Neue Unterschriften hochladen und mit dem aktuellen Stand in Firestore zusammenführen
-                val aktuell = viewModel.speichereFormularMitUnterschriften(formular, neueUnterschriften).getOrThrow()
+                val aktuell = viewModel.speichereFormularMitUnterschriften(formular, neueUnterschriften, ausgangsStand).getOrThrow()
                 formular = aktuell
+                ausgangsStand = aktuell
                 neueUnterschriften = emptyMap()
                 val formularIdSicher = aktuell.id
 

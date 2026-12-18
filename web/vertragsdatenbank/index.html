@@ -7,19 +7,21 @@
   <meta name="theme-color" content="#1B7A3C">
   <title>ASK Mannersdorf – Verträge</title>
   <link rel="icon" href="assets/ask_wappen.png">
-  <link rel="stylesheet" href="style.css?v=2026-11-23b">
-  <link rel="stylesheet" href="auszahlung.css?v=2026-12-01">
-  <script src="vendor/jspdf.umd.min.js?v=2026-11-23b" defer></script>
-  <script src="vendor/qrcode.js?v=2026-11-23b" defer></script>
-  <script type="module" src="js/app.js?v=2026-11-23b"></script>
-  <script type="module" src="js/auszahlung.js?v=2026-12-01"></script>
+  <!-- WICHTIG: Bei jeder Änderung die Versionsnummer überall gleich erhöhen
+       (hier, in js/app.js und js/auszahlung.js beim Import von daten.js). -->
+  <link rel="stylesheet" href="style.css?v=2026-12-18b">
+  <link rel="stylesheet" href="auszahlung.css?v=2026-12-18b">
+  <script src="vendor/jspdf.umd.min.js?v=2026-12-18b" defer></script>
+  <script src="vendor/qrcode.js?v=2026-12-18b" defer></script>
+  <script type="module" src="js/app.js?v=2026-12-18b"></script>
+  <script type="module" src="js/auszahlung.js?v=2026-12-18b"></script>
 </head>
 <body>
-  <header id="kopf">
+  <header id="kopf" hidden>
     <img src="assets/ask_wappen.png" alt="" class="kopf-wappen">
     <div class="kopf-titel">
       <div class="kopf-verein">ASK Mannersdorf</div>
-      <div class="kopf-bereich">Verträge · Statistik · Bestätigung</div>
+      <div class="kopf-bereich">Verträge</div>
     </div>
     <div class="kopf-rechts">
       <span id="kopf-benutzer"></span>

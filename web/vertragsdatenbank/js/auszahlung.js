@@ -5,7 +5,7 @@
 // Für angemeldete Vereins-Benutzer (alle Rollen außer SPIELER) wird über dem
 // Inhalt eine Reiterleiste "Verträge | Statistik | Bestätigung" eingeblendet.
 // Gleiche Firestore-Sammlung ("auszahlungen") und gleiche Felder wie die App.
-import * as daten from './daten.js?v=2026-11-23b';
+import * as daten from './daten.js?v=2026-12-18b';
 import {
   getFirestore, collection, doc, getDocs, setDoc, query, where
 } from '../vendor/firebase.js';

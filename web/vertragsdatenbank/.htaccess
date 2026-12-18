@@ -1,0 +1,8 @@
+# Vertragsportal: HTML, JS und CSS immer frisch vom Server laden,
+# damit Änderungen sofort bei allen ankommen.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|css)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+    Header unset Expires
+  </FilesMatch>
+</IfModule>

@@ -1,22 +1,31 @@
-Vertragsportal (https://askmannersdorf.at/vertragsdatenbank/) – Erweiterung Statistik & Bestätigung
-=================================================================================================
+Vertragsportal – https://askmannersdorf.at/vertragsdatenbank/
+=============================================================
 
-Diese Dateien per Hoststar in den Ordner /vertragsdatenbank/ hochladen
-(bestehende index.html überschreiben, die anderen beiden sind neu):
+Dieser Ordner ist der vollständige, aktuelle Stand des Web-Portals.
+Zum Aktualisieren alle Dateien per Hoststar nach /vertragsdatenbank/ hochladen
+(Ordnerstruktur beibehalten: js/, vendor/, assets/).
 
-  index.html            -> /vertragsdatenbank/index.html      (ersetzt)
-  auszahlung.css        -> /vertragsdatenbank/auszahlung.css  (neu)
-  js/auszahlung.js      -> /vertragsdatenbank/js/auszahlung.js (neu)
+NICHT hochladen / NICHT überschreiben:
+  - js/firebase-config.js liegt nur auf dem Server (mit den echten Firebase-Werten).
+    Hier im Repo gibt es nur die Vorlage js/firebase-config.VORLAGE.js.
+  - README.txt muss nicht auf den Server. Firestore-Regeln: firestore.rules im Repo-Hauptordner.
 
-Alle anderen Dateien des Portals (style.css, js/app.js, js/daten.js, js/pdf.js,
-js/firebase-config.js, vendor/, assets/) bleiben unverändert.
+Versionsnummer:
+  Bei jeder Änderung die Versionsnummer (?v=JJJJ-MM-TT…) ÜBERALL gleich setzen:
+  index.html, js/app.js (Importe + VERSION) und js/auszahlung.js (Import von daten.js).
+  Unterschiedliche Nummern beim Import von daten.js führen dazu, dass Firebase
+  doppelt startet und das Portal nicht lädt.
+  Die aktuelle Version steht auf der Login-Seite unten.
 
-Funktion:
-- Vereins-Benutzer (alle Rollen außer SPIELER) sehen nach dem Login oben die
-  Reiter "Verträge | Statistik | Bestätigung". Spieler sehen weiterhin nur ihre Verträge.
-- Statistik: wie in der App (Name, Saison, Monate, Summe) plus Übersicht aller
-  Personen, wenn kein Name gewählt ist.
-- Bestätigung: Liste mit Filter nach Name/Jahr/Monat, Details mit Unterschrift,
-  Drucken / als PDF speichern, Löschen mit PIN (40 Tage Papierkorb wie in der App),
-  Export der gefilterten Liste als CSV für Excel.
-- Daten: Firestore-Sammlung "auszahlungen" (dieselbe wie die App), keine neuen Regeln nötig.
+Aufbau:
+  index.html        Startseite, bindet alles ein
+  style.css         Grund-Design
+  auszahlung.css    Design der Reiter Statistik / Bestätigung
+  js/app.js         Login, Spielerliste, Verträge, Formulare, Unterschriften, Stempeln, Benutzer
+  js/daten.js       Firebase-Zugriff (gleiche Sammlungen wie die App)
+  js/pdf.js         Vertrags-PDF (Text der Vereinbarung / des Zusatzes – gleich halten mit
+                    app/.../data/VertragsPdfErsteller.kt)
+  js/auszahlung.js  Reiter Statistik und Bestätigung (Vereins-Benutzer)
+  vendor/           Firebase, jsPDF, QR-Code (lokal, kein CDN)
+  assets/           Wappen, Stempel, Schrift
+  .htaccess         verhindert, dass Browser alte Dateien zwischenspeichern
